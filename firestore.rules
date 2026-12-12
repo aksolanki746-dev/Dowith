@@ -1,0 +1,630 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Global Safety Net (Default Deny)
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Shared Hardened Security Primitives
+    // ===============================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 120 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'a.k.solanki746@gmail.com' ||
+        request.auth.token.email == 'a.ksolanki746@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSelfByUidOrEmail(data) {
+      return (isSignedIn() && 'uid' in data && data.uid == request.auth.uid) ||
+             (isVerifiedUser() && (
+               ('email' in data && data.email == request.auth.token.email) ||
+               ('userEmail' in data && data.userEmail == request.auth.token.email)
+             ));
+    }
+
+    // ===============================================================
+    // Validation Blueprints
+    // ===============================================================
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'title', 'message', 'recipientType', 'createdAt']) &&
+             data.keys().hasOnly(['id', 'title', 'message', 'recipientType', 'recipients', 'targetPage', 'senderName', 'createdAt', 'updatedAt', 'expiresAt', 'isEdited']) &&
+             isValidId(data.id) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 5000 &&
+             data.recipientType in ['all', 'selected'] &&
+             data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 60 &&
+             (!('recipients' in data) || (data.recipients is list && data.recipients.size() <= 200 && (data.recipients.size() == 0 || data.recipients[0] is string))) &&
+             (!('targetPage' in data) || (data.targetPage is string && data.targetPage.size() <= 60)) &&
+             (!('senderName' in data) || (data.senderName is string && data.senderName.size() <= 120)) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60)) &&
+             (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 60)) &&
+             (!('isEdited' in data) || data.isEdited is bool);
+    }
+
+    function isValidFcmDevice(data) {
+      return data.keys().hasAll(['token', 'updatedAt']) &&
+             data.keys().hasOnly(['token', 'email', 'visitorId', 'deviceLabel', 'updatedAt']) &&
+             data.token is string && data.token.size() >= 1 && data.token.size() <= 2048 &&
+             data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 60 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 190)) &&
+             (!('visitorId' in data) || (data.visitorId is string && data.visitorId.size() <= 120)) &&
+             (!('deviceLabel' in data) || (data.deviceLabel is string && data.deviceLabel.size() <= 200));
+    }
+
+    function isValidPinSettings(data) {
+      return data.keys().hasAll(['settingPin', 'adminDashboardPin', 'updatedAt']) &&
+             data.keys().hasOnly(['settingPin', 'adminDashboardPin', 'updatedAt']) &&
+             data.settingPin is string && data.settingPin.size() == 6 && data.settingPin.matches('^[0-9]{6}$') &&
+             data.adminDashboardPin is string && data.adminDashboardPin.size() == 6 && data.adminDashboardPin.matches('^[0-9]{6}$') &&
+             data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidSignedUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'loginProvider', 'registeredAt', 'lastActiveAt']) &&
+             data.keys().hasOnly([
+               'id', 'uid', 'name', 'email', 'dob', 'ageYears', 'gender', 'job',
+               'phone', 'alternatePhone', 'address', 'city', 'state', 'zipCode',
+               'country', 'location', 'loginProvider', 'avatarUrl', 'role', 'status',
+               'accessStatus', 'termsAccepted', 'termsVersion', 'termsAcceptedAt',
+               'termsDeclinedAt', 'ageVerificationStatus', 'ageVerificationDocType',
+               'ageVerificationDocLabel', 'ageVerificationDocNumber', 'ageVerificationDob',
+               'ageVerificationSubmittedAt', 'ageVerificationReviewedAt',
+               'ageVerificationReviewedBy', 'ageVerificationRejectionReason',
+               'isBlocked', 'violationCount', 'totalAppViewSeconds',
+               'registeredAt', 'lastActiveAt', 'loginCount'
+             ]) &&
+             isValidId(data.id) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 190 &&
+             data.loginProvider in ['google', 'facebook', 'apple', 'instagram', 'email'] &&
+             data.registeredAt is string && data.registeredAt.size() >= 1 && data.registeredAt.size() <= 60 &&
+             data.lastActiveAt is string && data.lastActiveAt.size() >= 1 && data.lastActiveAt.size() <= 60 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+             (!('dob' in data) || (data.dob is string && data.dob.size() <= 40)) &&
+             (!('ageYears' in data) || (data.ageYears is number && data.ageYears >= 0 && data.ageYears <= 150)) &&
+             (!('gender' in data) || (data.gender is string && data.gender.size() <= 40)) &&
+             (!('job' in data) || (data.job is string && data.job.size() <= 120)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+             (!('alternatePhone' in data) || (data.alternatePhone is string && data.alternatePhone.size() <= 40)) &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 300)) &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 100)) &&
+             (!('state' in data) || (data.state is string && data.state.size() <= 100)) &&
+             (!('zipCode' in data) || (data.zipCode is string && data.zipCode.size() <= 30)) &&
+             (!('country' in data) || (data.country is string && data.country.size() <= 80)) &&
+             (!('location' in data) || (data.location is string && data.location.size() <= 300)) &&
+             (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 1000)) &&
+             (!('role' in data) || (data.role in ['customer', 'moderator', 'admin'])) &&
+             (!('status' in data) || (data.status in ['active', 'suspended', 'banned'])) &&
+             (!('accessStatus' in data) || (data.accessStatus in ['ACTIVE', 'TERMS_PENDING', 'TERMS_DECLINED', 'RESTRICTED_WARNING', 'RESTRICTED_SUSPENDED', 'RESTRICTED_BANNED'])) &&
+             (!('termsAccepted' in data) || data.termsAccepted is bool) &&
+             (!('termsVersion' in data) || (data.termsVersion is string && data.termsVersion.size() <= 40)) &&
+             (!('termsAcceptedAt' in data) || (data.termsAcceptedAt is string && data.termsAcceptedAt.size() <= 60)) &&
+             (!('termsDeclinedAt' in data) || (data.termsDeclinedAt is string && data.termsDeclinedAt.size() <= 60)) &&
+             (!('ageVerificationStatus' in data) || (data.ageVerificationStatus in ['not_submitted', 'pending', 'verified', 'unverified'])) &&
+             (!('ageVerificationDocType' in data) || (data.ageVerificationDocType is string && data.ageVerificationDocType.size() <= 60)) &&
+             (!('ageVerificationDocLabel' in data) || (data.ageVerificationDocLabel is string && data.ageVerificationDocLabel.size() <= 120)) &&
+             (!('ageVerificationDocNumber' in data) || (data.ageVerificationDocNumber is string && data.ageVerificationDocNumber.size() <= 120)) &&
+             (!('ageVerificationDob' in data) || (data.ageVerificationDob is string && data.ageVerificationDob.size() <= 40)) &&
+             (!('ageVerificationSubmittedAt' in data) || (data.ageVerificationSubmittedAt is string && data.ageVerificationSubmittedAt.size() <= 60)) &&
+             (!('ageVerificationReviewedAt' in data) || (data.ageVerificationReviewedAt is string && data.ageVerificationReviewedAt.size() <= 60)) &&
+             (!('ageVerificationReviewedBy' in data) || (data.ageVerificationReviewedBy is string && data.ageVerificationReviewedBy.size() <= 190)) &&
+             (!('ageVerificationRejectionReason' in data) || (data.ageVerificationRejectionReason is string && data.ageVerificationRejectionReason.size() <= 500)) &&
+             (!('isBlocked' in data) || data.isBlocked is bool) &&
+             (!('violationCount' in data) || (data.violationCount is number && data.violationCount >= 0 && data.violationCount <= 10000)) &&
+             (!('totalAppViewSeconds' in data) || (data.totalAppViewSeconds is number && data.totalAppViewSeconds >= 0 && data.totalAppViewSeconds <= 1000000000)) &&
+             (!('loginCount' in data) || (data.loginCount is number && data.loginCount >= 1 && data.loginCount <= 1000000));
+    }
+
+    function isValidTermsConsent(data) {
+      return data.keys().hasAll(['id', 'userId', 'email', 'termsAccepted', 'termsVersion', 'accessStatus', 'updatedAt']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'uid', 'email', 'termsAccepted', 'termsVersion',
+               'accessStatus', 'acceptedAt', 'declinedAt', 'restoredByOwnerAt',
+               'restoredByOwnerEmail', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 120 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 190 &&
+             data.termsAccepted is bool &&
+             data.termsVersion is string && data.termsVersion.size() >= 1 && data.termsVersion.size() <= 40 &&
+             data.accessStatus in ['ACTIVE', 'TERMS_PENDING', 'TERMS_DECLINED', 'RESTRICTED_WARNING', 'RESTRICTED_SUSPENDED', 'RESTRICTED_BANNED'] &&
+             (!('acceptedAt' in data) || (data.acceptedAt is string && data.acceptedAt.size() <= 60)) &&
+             (!('declinedAt' in data) || (data.declinedAt is string && data.declinedAt.size() <= 60)) &&
+             (!('restoredByOwnerAt' in data) || (data.restoredByOwnerAt is string && data.restoredByOwnerAt.size() <= 60)) &&
+             (!('restoredByOwnerEmail' in data) || (data.restoredByOwnerEmail is string && data.restoredByOwnerEmail.size() <= 190)) &&
+             data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidModerationRecord(data) {
+      return data.keys().hasAll([
+               'id', 'userId', 'userEmail', 'contentType', 'contentReference',
+               'violationCategory', 'severity', 'decision', 'reason',
+               'accountActionTaken', 'timestamp'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'uid', 'userEmail', 'userName', 'contentType',
+               'contentReference', 'contentPreview', 'violationCategory', 'severity',
+               'decision', 'reason', 'moderationEngine', 'accountActionTaken',
+               'timestamp', 'reviewedByOwner', 'ownerReviewNote', 'reviewedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 120 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+             data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 190 &&
+             (!('userName' in data) || (data.userName is string && data.userName.size() <= 120)) &&
+             data.contentType in ['product_title', 'product_description', 'product_image', 'product_listing', 'seller_notification', 'customer_message', 'uploaded_content'] &&
+             data.contentReference is string && data.contentReference.size() >= 1 && data.contentReference.size() <= 240 &&
+             (!('contentPreview' in data) || (data.contentPreview is string && data.contentPreview.size() <= 600)) &&
+             data.violationCategory in ['sexually_explicit', 'pornography', 'sexual_harassment', 'abusive_language', 'threats', 'hate_speech', 'violent_threats', 'scam_fraud', 'child_exploitation', 'illegal_prohibited', 'spam_misleading', 'safe'] &&
+             data.severity in ['none', 'low', 'medium', 'high', 'critical'] &&
+             data.decision in ['approved', 'rejected', 'flagged_for_review'] &&
+             data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 1000 &&
+             (!('moderationEngine' in data) || (data.moderationEngine in ['gemini_contextual', 'gemini_vision', 'policy_fallback'])) &&
+             data.accountActionTaken in ['none', 'warning', 'suspended', 'banned'] &&
+             data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 60 &&
+             (!('reviewedByOwner' in data) || data.reviewedByOwner is bool) &&
+             (!('ownerReviewNote' in data) || (data.ownerReviewNote is string && data.ownerReviewNote.size() <= 1000)) &&
+             (!('reviewedAt' in data) || (data.reviewedAt is string && data.reviewedAt.size() <= 60));
+    }
+
+    function isValidModerationAppeal(data) {
+      return data.keys().hasAll([
+               'id', 'userId', 'userEmail', 'userName',
+               'accessStatusAtAppeal', 'appealReason', 'status', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'uid', 'userEmail', 'userName', 'violationId',
+               'accessStatusAtAppeal', 'appealReason', 'status', 'createdAt',
+               'resolvedAt', 'resolvedBy', 'ownerResponse'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 120 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+             data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 190 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120 &&
+             (!('violationId' in data) || (data.violationId is string && data.violationId.size() <= 120)) &&
+             data.accessStatusAtAppeal in ['ACTIVE', 'TERMS_PENDING', 'TERMS_DECLINED', 'RESTRICTED_WARNING', 'RESTRICTED_SUSPENDED', 'RESTRICTED_BANNED'] &&
+             data.appealReason is string && data.appealReason.size() >= 5 && data.appealReason.size() <= 2000 &&
+             data.status in ['pending', 'approved_reinstated', 'rejected'] &&
+             data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 60 &&
+             (!('resolvedAt' in data) || (data.resolvedAt is string && data.resolvedAt.size() <= 60)) &&
+             (!('resolvedBy' in data) || (data.resolvedBy is string && data.resolvedBy.size() <= 190)) &&
+             (!('ownerResponse' in data) || (data.ownerResponse is string && data.ownerResponse.size() <= 1000));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'price', 'category', 'inStock', 'stockCount', 'updatedAt']) &&
+             data.keys().hasOnly([
+               'id', 'name', 'description', 'price', 'originalPrice', 'category',
+               'image', 'images', 'rating', 'reviewsCount', 'inStock', 'stockCount', 'sku',
+               'websiteSku', 'badge', 'features', 'sellerEmail', 'shopName',
+               'sellerLocation', 'isAdminVerifiedSeller', 'ownerUid', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 240 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 5000)) &&
+             data.price is number && data.price >= 0 && data.price <= 100000000 &&
+             (!('originalPrice' in data) || (data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 100000000)) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             (!('image' in data) || (data.image is string && data.image.size() <= 750000)) &&
+             (!('images' in data) || (data.images is list && data.images.size() <= 6 && (data.images.size() == 0 || (data.images[0] is string && data.images[0].size() <= 300000)))) &&
+             (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+             (!('reviewsCount' in data) || (data.reviewsCount is number && data.reviewsCount >= 0 && data.reviewsCount <= 10000000)) &&
+             data.inStock is bool &&
+             data.stockCount is number && data.stockCount >= 0 && data.stockCount <= 10000000 &&
+             (!('sku' in data) || (data.sku is string && data.sku.size() <= 100)) &&
+             (!('websiteSku' in data) || (data.websiteSku is string && data.websiteSku.size() <= 100)) &&
+             (!('badge' in data) || (data.badge is string && data.badge.size() <= 80)) &&
+             (!('features' in data) || (data.features is list && data.features.size() <= 30 && (data.features.size() == 0 || data.features[0] is string))) &&
+             (!('sellerEmail' in data) || (data.sellerEmail is string && data.sellerEmail.size() <= 190)) &&
+             (!('shopName' in data) || (data.shopName is string && data.shopName.size() <= 160)) &&
+             (!('sellerLocation' in data) || (data.sellerLocation is string && data.sellerLocation.size() <= 160)) &&
+             (!('isAdminVerifiedSeller' in data) || data.isAdminVerifiedSeller is bool) &&
+             (!('ownerUid' in data) || (data.ownerUid is string && data.ownerUid.size() <= 128)) &&
+             (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60)) &&
+             data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidSellerBadge(data) {
+      return data.keys().hasAll(['id', 'isAdminVerified', 'updatedAt']) &&
+             data.keys().hasOnly(['id', 'shopName', 'isAdminVerified', 'updatedAt']) &&
+             isValidId(data.id) &&
+             (!('shopName' in data) || (data.shopName is string && data.shopName.size() <= 160)) &&
+             data.isAdminVerified is bool &&
+             data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidAgeVerification(data) {
+      return data.keys().hasAll(['id', 'userId', 'userEmail', 'userName', 'documentType', 'documentLabel', 'documentNumber', 'status', 'submittedAt']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'uid', 'userEmail', 'userName', 'loginProvider',
+               'documentType', 'documentLabel', 'documentNumber', 'dateOfBirth',
+               'ageYears', 'documentImage', 'status', 'rejectionReason',
+               'submittedAt', 'reviewedAt', 'reviewedBy', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 120 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+             data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 190 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120 &&
+             (!('loginProvider' in data) || (data.loginProvider in ['google', 'facebook', 'apple', 'instagram', 'email'])) &&
+             data.documentType in ['aadhaar_card', 'pan_card', 'driving_license', 'voter_card', 'passport', 'school_college_id', 'other_gov_id'] &&
+             data.documentLabel is string && data.documentLabel.size() >= 1 && data.documentLabel.size() <= 120 &&
+             data.documentNumber is string && data.documentNumber.size() >= 1 && data.documentNumber.size() <= 120 &&
+             (!('dateOfBirth' in data) || (data.dateOfBirth is string && data.dateOfBirth.size() <= 40)) &&
+             (!('ageYears' in data) || (data.ageYears is number && data.ageYears >= 0 && data.ageYears <= 150)) &&
+             (!('documentImage' in data) || (data.documentImage is string && data.documentImage.size() <= 750000)) &&
+             data.status in ['not_submitted', 'pending', 'verified', 'unverified'] &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500)) &&
+             data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 60 &&
+             (!('reviewedAt' in data) || (data.reviewedAt is string && data.reviewedAt.size() <= 60)) &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 190)) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60));
+    }
+
+    function isValidAgeVerificationStatusBadge(data) {
+      return data.keys().hasAll(['id', 'status', 'updatedAt']) &&
+             data.keys().hasOnly(['id', 'status', 'rejectionReason', 'updatedAt']) &&
+             isValidId(data.id) &&
+             data.status in ['not_submitted', 'pending', 'verified', 'unverified'] &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500)) &&
+             data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidAdminSettingAccess(data) {
+      return data.keys().hasAll(['id', 'accountKey', 'userName', 'userEmail', 'accessStatus', 'lastAction', 'openCount', 'unlockedCount', 'failedPinCount', 'firstOpenedAt', 'lastOpenedAt']) &&
+             data.keys().hasOnly([
+               'id', 'accountKey', 'userId', 'userName', 'userEmail', 'userPhone',
+               'loginProvider', 'avatarUrl', 'accessStatus', 'lastAction', 'source',
+               'openCount', 'unlockedCount', 'failedPinCount', 'firstOpenedAt',
+               'lastOpenedAt', 'lastUnlockedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.accountKey is string && data.accountKey.size() >= 1 && data.accountKey.size() <= 190 &&
+             (!('userId' in data) || (data.userId is string && data.userId.size() <= 120)) &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120 &&
+             data.userEmail is string && data.userEmail.size() >= 1 && data.userEmail.size() <= 190 &&
+             (!('userPhone' in data) || (data.userPhone is string && data.userPhone.size() <= 40)) &&
+             (!('loginProvider' in data) || (data.loginProvider is string && data.loginProvider.size() <= 40)) &&
+             (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 1000)) &&
+             data.accessStatus in ['pin_prompt_opened', 'unlocked', 'invalid_pin_attempt'] &&
+             data.lastAction is string && data.lastAction.size() >= 1 && data.lastAction.size() <= 240 &&
+             (!('source' in data) || (data.source is string && data.source.size() <= 60)) &&
+             data.openCount is number && data.openCount >= 0 && data.openCount <= 1000000 &&
+             data.unlockedCount is number && data.unlockedCount >= 0 && data.unlockedCount <= 1000000 &&
+             data.failedPinCount is number && data.failedPinCount >= 0 && data.failedPinCount <= 1000000 &&
+             data.firstOpenedAt is string && data.firstOpenedAt.size() >= 1 && data.firstOpenedAt.size() <= 60 &&
+             data.lastOpenedAt is string && data.lastOpenedAt.size() >= 1 && data.lastOpenedAt.size() <= 60 &&
+             (!('lastUnlockedAt' in data) || (data.lastUnlockedAt is string && data.lastUnlockedAt.size() <= 60));
+    }
+
+    // ===============================================================
+    // Connection Health Probe
+    // ===============================================================
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // ===============================================================
+    // Existing App Collections (Preserved & Hardened)
+    // ===============================================================
+    match /notifications/{notificationId} {
+      allow get, list: if true;
+      allow create: if isValidId(notificationId) && isValidNotification(incoming()) && isOwnerAdmin();
+      allow update: if isValidId(notificationId) && isValidNotification(incoming()) && isOwnerAdmin();
+      allow delete: if isValidId(notificationId) && isOwnerAdmin();
+    }
+
+    match /fcm_devices/{deviceId} {
+      allow get: if isValidId(deviceId) && (isOwnerAdmin() || isSelfByUidOrEmail(existing()));
+      allow list: if isOwnerAdmin();
+      allow create, update: if isValidId(deviceId) && isValidFcmDevice(incoming()) && isVerifiedUser();
+      allow delete: if isValidId(deviceId) && isOwnerAdmin();
+    }
+
+    match /pin_settings/{configId} {
+      allow get: if configId == 'global_pins' && isOwnerAdmin();
+      allow create, update: if configId == 'global_pins' && isValidPinSettings(incoming()) && isOwnerAdmin();
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Admins Registry (Owner-Only Read/Write)
+    // ===============================================================
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isOwnerAdmin());
+      allow list, create, update, delete: if isOwnerAdmin();
+    }
+
+    // ===============================================================
+    // Signed Users (Worldwide Sync; Prevent Self-Unblocking & Privilege Escalation)
+    // ===============================================================
+    match /signed_users/{userId} {
+      allow get: if isValidId(userId) && (isOwnerAdmin() || isSelfByUidOrEmail(existing()));
+      allow list: if isOwnerAdmin() || (isVerifiedUser() && existing().email == request.auth.token.email);
+
+      // On create: Owner OR verified Google self OR strictly validated custom Email signup (customer/active/unblocked only)
+      allow create: if isValidId(userId) && isValidSignedUser(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          (isSelfByUidOrEmail(incoming()) || incoming().loginProvider in ['email', 'facebook', 'apple', 'instagram']) &&
+          (!('role' in incoming()) || incoming().role == 'customer') &&
+          (!('status' in incoming()) || incoming().status == 'active') &&
+          (!('isBlocked' in incoming()) || incoming().isBlocked == false) &&
+          (!('ageVerificationStatus' in incoming()) || incoming().ageVerificationStatus in ['not_submitted', 'pending'])
+        )
+      );
+
+      // On update: ONLY Owner/Admin can change role, restore restricted/declined/blocked status, verify age, or edit violationCount
+      allow update: if isValidId(userId) && isValidSignedUser(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          (
+            isSelfByUidOrEmail(existing()) ||
+            (
+              existing().loginProvider in ['email', 'facebook', 'apple', 'instagram'] &&
+              (!('role' in existing()) || existing().role == 'customer') &&
+              (!('status' in existing()) || existing().status == 'active') &&
+              (!('isBlocked' in existing()) || existing().isBlocked == false) &&
+              (!('uid' in existing()))
+            )
+          ) &&
+          incoming().id == existing().id &&
+          incoming().email == existing().email &&
+          (!('ageVerificationStatus' in incoming()) || incoming().ageVerificationStatus != 'verified' || ('ageVerificationStatus' in existing() && existing().ageVerificationStatus == 'verified')) &&
+          (!('ageVerificationStatus' in existing()) || existing().ageVerificationStatus != 'verified' || incoming().ageVerificationStatus == 'verified') &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'dob', 'ageYears', 'gender', 'job', 'phone', 'alternatePhone',
+            'address', 'city', 'state', 'zipCode', 'country', 'location', 'avatarUrl',
+            'registeredAt', 'lastActiveAt', 'loginCount', 'loginProvider', 'uid', 'totalAppViewSeconds',
+            'ageVerificationStatus', 'ageVerificationDocType', 'ageVerificationDocLabel',
+            'ageVerificationDocNumber', 'ageVerificationDob', 'ageVerificationSubmittedAt'
+          ])
+        )
+      );
+
+      allow delete: if isValidId(userId) && isOwnerAdmin();
+    }
+
+    // ===============================================================
+    // Worldwide Age Check Verifications (Owner Admin Review + Cross-Device Sync)
+    // ===============================================================
+    match /age_verifications/{recordId} {
+      allow get: if isValidId(recordId) && (isOwnerAdmin() || isSelfByUidOrEmail(existing()));
+      allow list: if isOwnerAdmin() || (isVerifiedUser() && existing().userEmail == request.auth.token.email);
+
+      allow create: if isValidId(recordId) && isValidAgeVerification(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          incoming().status == 'pending' &&
+          !('reviewedAt' in incoming()) &&
+          !('reviewedBy' in incoming()) &&
+          (isSelfByUidOrEmail(incoming()) || incoming().loginProvider in ['email', 'facebook', 'apple', 'instagram'])
+        )
+      );
+
+      allow update: if isValidId(recordId) && isValidAgeVerification(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          incoming().id == existing().id &&
+          incoming().userEmail == existing().userEmail &&
+          existing().status != 'verified' &&
+          incoming().status == 'pending' &&
+          !('reviewedAt' in incoming()) &&
+          !('reviewedBy' in incoming()) &&
+          (
+            isSelfByUidOrEmail(existing()) ||
+            (!('loginProvider' in existing()) || existing().loginProvider in ['email', 'facebook', 'apple', 'instagram'])
+          ) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'userId', 'uid', 'userName', 'loginProvider', 'documentType', 'documentLabel',
+            'documentNumber', 'dateOfBirth', 'ageYears', 'documentImage', 'status',
+            'submittedAt', 'updatedAt'
+          ])
+        )
+      );
+
+      allow delete: if isValidId(recordId) && isOwnerAdmin();
+    }
+
+    // ===============================================================
+    // Non-PII Age Check Status Badge (Allows Email/Password Users to Poll Approval)
+    // ===============================================================
+    match /age_verification_status/{statusKey} {
+      allow get: if isValidId(statusKey);
+      allow list: if isOwnerAdmin();
+      allow create: if isValidId(statusKey) && isValidAgeVerificationStatusBadge(incoming()) && (
+        isOwnerAdmin() ||
+        incoming().status == 'pending'
+      );
+      allow update: if isValidId(statusKey) && isValidAgeVerificationStatusBadge(incoming()) && (
+        isOwnerAdmin() ||
+        (existing().status != 'verified' && incoming().status == 'pending')
+      );
+      allow delete: if isValidId(statusKey) && isOwnerAdmin();
+    }
+
+    // ===============================================================
+    // Admin & Seller Setting Access List (Owner-Only Read; Write-Only Audit Intake)
+    // ===============================================================
+    match /admin_setting_access/{recordId} {
+      allow get: if isValidId(recordId) && isOwnerAdmin();
+      allow list: if isOwnerAdmin();
+      allow create: if isValidId(recordId) && isValidAdminSettingAccess(incoming());
+      allow update: if isValidId(recordId) && isValidAdminSettingAccess(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          incoming().id == existing().id &&
+          incoming().accountKey == existing().accountKey &&
+          incoming().firstOpenedAt == existing().firstOpenedAt
+        )
+      );
+      allow delete: if isValidId(recordId) && isOwnerAdmin();
+    }
+
+    // ===============================================================
+    // Terms & Conditions Consents (Server/Owner Protected Restoration)
+    // ===============================================================
+    match /terms_consents/{userId} {
+      allow get: if isValidId(userId) && (isOwnerAdmin() || isSelfByUidOrEmail(existing()));
+      allow list: if isOwnerAdmin() || (isVerifiedUser() && existing().email == request.auth.token.email);
+
+      allow create: if isValidId(userId) && isValidTermsConsent(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          isSelfByUidOrEmail(incoming()) &&
+          (
+            (incoming().termsAccepted == true && incoming().accessStatus == 'ACTIVE') ||
+            (incoming().termsAccepted == false && incoming().accessStatus == 'TERMS_DECLINED')
+          ) &&
+          !('restoredByOwnerAt' in incoming()) &&
+          !('restoredByOwnerEmail' in incoming())
+        )
+      );
+
+      allow update: if isValidId(userId) && isValidTermsConsent(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          isSelfByUidOrEmail(existing()) &&
+          incoming().id == existing().id &&
+          incoming().userId == existing().userId &&
+          incoming().email == existing().email &&
+          !(existing().accessStatus in ['TERMS_DECLINED', 'RESTRICTED_SUSPENDED', 'RESTRICTED_BANNED']) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'termsAccepted', 'termsVersion', 'accessStatus', 'acceptedAt', 'declinedAt', 'updatedAt'
+          ]) &&
+          (
+            (incoming().termsAccepted == true && incoming().accessStatus == 'ACTIVE') ||
+            (incoming().termsAccepted == false && incoming().accessStatus == 'TERMS_DECLINED')
+          )
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Moderation Violation Logs (Protected Against Unauthorized Edits/Deletes)
+    // ===============================================================
+    match /moderation_records/{recordId} {
+      allow get: if isValidId(recordId) && (isOwnerAdmin() || isSelfByUidOrEmail(existing()));
+      allow list: if isOwnerAdmin() || (isVerifiedUser() && existing().userEmail == request.auth.token.email);
+
+      allow create: if isValidId(recordId) && isValidModerationRecord(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          isSelfByUidOrEmail(incoming()) &&
+          (!('reviewedByOwner' in incoming()) || incoming().reviewedByOwner == false) &&
+          !('ownerReviewNote' in incoming()) &&
+          !('reviewedAt' in incoming())
+        )
+      );
+
+      allow update: if isValidId(recordId) && isValidModerationRecord(incoming()) && isOwnerAdmin() &&
+                    incoming().id == existing().id &&
+                    incoming().userId == existing().userId &&
+                    incoming().timestamp == existing().timestamp;
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Moderation Appeals (False-Positive & Reinstatement Appeals)
+    // ===============================================================
+    match /moderation_appeals/{appealId} {
+      allow get: if isValidId(appealId) && (isOwnerAdmin() || isSelfByUidOrEmail(existing()));
+      allow list: if isOwnerAdmin() || (isVerifiedUser() && existing().userEmail == request.auth.token.email);
+
+      allow create: if isValidId(appealId) && isValidModerationAppeal(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          isSelfByUidOrEmail(incoming()) &&
+          incoming().status == 'pending' &&
+          !('resolvedAt' in incoming()) &&
+          !('resolvedBy' in incoming()) &&
+          !('ownerResponse' in incoming())
+        )
+      );
+
+      allow update: if isValidId(appealId) && isValidModerationAppeal(incoming()) && isOwnerAdmin() &&
+                    incoming().id == existing().id &&
+                    incoming().userId == existing().userId &&
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolvedAt', 'resolvedBy', 'ownerResponse']);
+
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Cross-Device Catalog Products (APK + Web + Mobile + Simulator)
+    // ===============================================================
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          isVerifiedUser() &&
+          (!('isAdminVerifiedSeller' in incoming()) || incoming().isAdminVerifiedSeller == false) &&
+          (!('ownerUid' in incoming()) || incoming().ownerUid == request.auth.uid)
+        )
+      );
+      allow update: if isValidId(productId) && isValidProduct(incoming()) && (
+        isOwnerAdmin() ||
+        (
+          isVerifiedUser() &&
+          incoming().id == existing().id &&
+          (
+            ('ownerUid' in existing() && existing().ownerUid == request.auth.uid) ||
+            ('sellerEmail' in existing() && existing().sellerEmail == request.auth.token.email)
+          ) &&
+          (!('isAdminVerifiedSeller' in incoming()) || incoming().isAdminVerifiedSeller == existing().isAdminVerifiedSeller)
+        )
+      );
+      allow delete: if isValidId(productId) && (
+        isOwnerAdmin() ||
+        (
+          isVerifiedUser() &&
+          (
+            ('ownerUid' in existing() && existing().ownerUid == request.auth.uid) ||
+            ('sellerEmail' in existing() && existing().sellerEmail == request.auth.token.email)
+          )
+        )
+      );
+    }
+
+    // ===============================================================
+    // Public Non-PII Seller Verification Badges
+    // ===============================================================
+    match /seller_badges/{sellerKey} {
+      allow get, list: if true;
+      allow create, update: if isValidId(sellerKey) && isValidSellerBadge(incoming()) && isOwnerAdmin();
+      allow delete: if isValidId(sellerKey) && isOwnerAdmin();
+    }
+  }
+}

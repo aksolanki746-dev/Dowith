@@ -1,0 +1,1109 @@
+{
+  "entities": {
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Real-time notification message sent from Admin Settings Notification Centre to users and phone background/home screen.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique notification ID"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Notification title displayed in notification system and phone home screen"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "description": "Full notification message text"
+        },
+        "recipientType": {
+          "type": "string",
+          "enum": ["all", "selected"],
+          "description": "Broadcast to all users or selected users"
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Target user emails when recipientType is selected"
+        },
+        "targetPage": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Deep-link target page inside DoWith app"
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name of the sender (DoWith Admin)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when notification was sent"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when notification was last edited"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when notification auto-expires (24h)"
+        },
+        "isEdited": {
+          "type": "boolean",
+          "description": "Whether the notification was edited by Admin"
+        }
+      },
+      "required": ["id", "title", "message", "recipientType", "createdAt"]
+    },
+    "FcmDeviceToken": {
+      "title": "FcmDeviceToken",
+      "description": "Registered phone/device token for Firebase background notifications",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "FCM or Web Push device token"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 190,
+          "description": "Associated user email"
+        },
+        "visitorId": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Device visitor identifier"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Phone or browser label"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last registration timestamp"
+        }
+      },
+      "required": ["token", "updatedAt"]
+    },
+    "GlobalPinSettings": {
+      "title": "GlobalPinSettings",
+      "description": "Global 6-digit security PIN configuration synced across all devices worldwide.",
+      "type": "object",
+      "properties": {
+        "settingPin": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$",
+          "description": "6-digit PIN for Admin & Seller Setting"
+        },
+        "adminDashboardPin": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$",
+          "description": "6-digit PIN for Admin Full Dashboard"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when PINs were last changed"
+        }
+      },
+      "required": ["settingPin", "adminDashboardPin", "updatedAt"]
+    },
+    "SignedUserProfile": {
+      "title": "SignedUserProfile",
+      "description": "User profile data captured on mandatory entry sign-in (Google Auth or form sign-in), including Terms acceptance & moderation access status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique user identifier"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID when signed in with Google"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full Name filled or signed in by the user"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 190,
+          "description": "Verified email address of the user"
+        },
+        "dob": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Date of birth (YYYY-MM-DD)"
+        },
+        "ageYears": {
+          "type": "number",
+          "description": "Calculated or provided user age in years"
+        },
+        "gender": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "User gender or sex"
+        },
+        "job": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User occupation or job"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "User phone number"
+        },
+        "alternatePhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional alternate phone number"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Street delivery address"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "City name"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "State or province name"
+        },
+        "zipCode": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Postal / PIN code"
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Country name"
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Full location summary"
+        },
+        "loginProvider": {
+          "type": "string",
+          "enum": ["google", "facebook", "apple", "instagram", "email"],
+          "description": "Authentication provider used on entry sign-in"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "User avatar photo URL"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "moderator", "admin"],
+          "description": "User role (protected from self-escalation)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended", "banned"],
+          "description": "Account moderation status (protected from self-restoration)"
+        },
+        "accessStatus": {
+          "type": "string",
+          "enum": ["ACTIVE", "TERMS_PENDING", "TERMS_DECLINED", "RESTRICTED_WARNING", "RESTRICTED_SUSPENDED", "RESTRICTED_BANNED"],
+          "description": "Account access & Terms consent state"
+        },
+        "termsAccepted": {
+          "type": "boolean",
+          "description": "Whether user has accepted the current Terms & Conditions"
+        },
+        "termsVersion": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Accepted Terms & Conditions version identifier"
+        },
+        "termsAcceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when Terms & Conditions were accepted"
+        },
+        "termsDeclinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when Terms & Conditions were declined"
+        },
+        "ageVerificationStatus": {
+          "type": "string",
+          "enum": ["not_submitted", "pending", "verified", "unverified"],
+          "description": "Age check ID verification status"
+        },
+        "ageVerificationDocType": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Submitted age verification ID document type"
+        },
+        "ageVerificationDocLabel": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Readable ID document type label"
+        },
+        "ageVerificationDocNumber": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Submitted ID document number"
+        },
+        "ageVerificationDob": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Date of birth submitted during age check"
+        },
+        "ageVerificationSubmittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when age verification was submitted"
+        },
+        "ageVerificationReviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when owner reviewed age verification"
+        },
+        "ageVerificationReviewedBy": {
+          "type": "string",
+          "maxLength": 190,
+          "description": "Owner who reviewed age verification"
+        },
+        "ageVerificationRejectionReason": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Reason when age verification is marked unverified"
+        },
+        "isBlocked": {
+          "type": "boolean",
+          "description": "Whether the account is currently restricted"
+        },
+        "violationCount": {
+          "type": "number",
+          "description": "Number of confirmed moderation violations"
+        },
+        "totalAppViewSeconds": {
+          "type": "number",
+          "description": "Total active session seconds tracked for account timer"
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "First registration timestamp"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Latest sign-in / activity timestamp"
+        },
+        "loginCount": {
+          "type": "number",
+          "description": "Total number of sign-ins"
+        }
+      },
+      "required": ["id", "name", "email", "loginProvider", "registeredAt", "lastActiveAt"]
+    },
+    "TermsConsent": {
+      "title": "TermsConsent",
+      "description": "Authoritative record of a user's Terms & Conditions acceptance or decline status, version, and timestamp.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "User ID document key"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Application User ID"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID if authenticated via Firebase Auth"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 190,
+          "description": "User email address"
+        },
+        "termsAccepted": {
+          "type": "boolean",
+          "description": "True when accepted, false when declined or pending"
+        },
+        "termsVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Terms & Conditions version (e.g., 2026-11-29-v1)"
+        },
+        "accessStatus": {
+          "type": "string",
+          "enum": ["ACTIVE", "TERMS_PENDING", "TERMS_DECLINED", "RESTRICTED_WARNING", "RESTRICTED_SUSPENDED", "RESTRICTED_BANNED"],
+          "description": "Account access status"
+        },
+        "acceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when user accepted Terms & Conditions"
+        },
+        "declinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when user declined Terms & Conditions"
+        },
+        "restoredByOwnerAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when authorized owner restored access"
+        },
+        "restoredByOwnerEmail": {
+          "type": "string",
+          "maxLength": 190,
+          "description": "Owner email who restored access"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last updated timestamp"
+        }
+      },
+      "required": ["id", "userId", "email", "termsAccepted", "termsVersion", "accessStatus", "updatedAt"]
+    },
+    "ModerationRecord": {
+      "title": "ModerationRecord",
+      "description": "Immutable content moderation violation log recording user ID, violation category, content reference, timestamp, and moderation decision.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique moderation record ID"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Violating user ID"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID if available"
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 190,
+          "description": "Violating user email"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Violating user display name"
+        },
+        "contentType": {
+          "type": "string",
+          "enum": ["product_title", "product_description", "product_image", "product_listing", "seller_notification", "customer_message", "uploaded_content"],
+          "description": "Type of moderated content"
+        },
+        "contentReference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Reference to the offending product, notification, message, or image"
+        },
+        "contentPreview": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Sanitized excerpt or description of moderated content"
+        },
+        "violationCategory": {
+          "type": "string",
+          "enum": ["sexually_explicit", "pornography", "sexual_harassment", "abusive_language", "threats", "hate_speech", "violent_threats", "scam_fraud", "child_exploitation", "illegal_prohibited", "spam_misleading", "safe"],
+          "description": "Confirmed violation category"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["none", "low", "medium", "high", "critical"],
+          "description": "Severity level determining automatic account action"
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["approved", "rejected", "flagged_for_review"],
+          "description": "Moderation outcome"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Contextual moderation explanation"
+        },
+        "moderationEngine": {
+          "type": "string",
+          "enum": ["gemini_contextual", "gemini_vision", "policy_fallback"],
+          "description": "Moderation engine that produced the result"
+        },
+        "accountActionTaken": {
+          "type": "string",
+          "enum": ["none", "warning", "suspended", "banned"],
+          "description": "Automatic account action applied"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when moderation occurred"
+        },
+        "reviewedByOwner": {
+          "type": "boolean",
+          "description": "Whether the owner has reviewed this violation"
+        },
+        "ownerReviewNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Owner review note"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when owner reviewed this violation"
+        }
+      },
+      "required": ["id", "userId", "userEmail", "contentType", "contentReference", "violationCategory", "severity", "decision", "reason", "accountActionTaken", "timestamp"]
+    },
+    "ModerationAppeal": {
+      "title": "ModerationAppeal",
+      "description": "User appeal request for false-positive moderation or Terms-Declined account restoration, reviewed exclusively by Owner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique appeal ID"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User ID submitting the appeal"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the appealing user"
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 190,
+          "description": "Email of the appealing user"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the appealing user"
+        },
+        "violationId": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional related moderation violation ID"
+        },
+        "accessStatusAtAppeal": {
+          "type": "string",
+          "enum": ["ACTIVE", "TERMS_PENDING", "TERMS_DECLINED", "RESTRICTED_WARNING", "RESTRICTED_SUSPENDED", "RESTRICTED_BANNED"],
+          "description": "Account access status when appeal was submitted"
+        },
+        "appealReason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000,
+          "description": "User explanation requesting review or reinstatement"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved_reinstated", "rejected"],
+          "description": "Appeal review status (only owner can approve/reject)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when appeal was submitted"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Timestamp when owner resolved the appeal"
+        },
+        "resolvedBy": {
+          "type": "string",
+          "maxLength": 190,
+          "description": "Owner email who resolved the appeal"
+        },
+        "ownerResponse": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Owner resolution message"
+        }
+      },
+      "required": ["id", "userId", "userEmail", "userName", "accessStatusAtAppeal", "appealReason", "status", "createdAt"]
+    },
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Trusted Firestore admin/owner document registry for RBAC lookups.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 190,
+          "description": "Authorized owner email"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"],
+          "description": "Owner role"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last updated timestamp"
+        }
+      },
+      "required": ["uid", "email", "role", "updatedAt"]
+    },
+    "CatalogProduct": {
+      "title": "CatalogProduct",
+      "description": "Seller-launched physical product synced in real time across APK, Web, Mobile App, and Tester Simulator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product ID"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Product name"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 5000,
+          "description": "Product description"
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price"
+        },
+        "originalPrice": {
+          "type": "number",
+          "description": "Original MRP price"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Product category"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 750000,
+          "description": "Primary product image URL or compact data URI"
+        },
+        "images": {
+          "type": "array",
+          "description": "Bounded gallery of up to 6 compact product photo URLs or data URIs"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Average rating"
+        },
+        "reviewsCount": {
+          "type": "number",
+          "description": "Number of reviews"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether product is in stock"
+        },
+        "stockCount": {
+          "type": "number",
+          "description": "Available inventory units"
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Product SKU"
+        },
+        "websiteSku": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Website SKU"
+        },
+        "badge": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional promotional badge"
+        },
+        "features": {
+          "type": "array",
+          "description": "Key product features list"
+        },
+        "sellerEmail": {
+          "type": "string",
+          "maxLength": 190,
+          "description": "Seller shop email identifier"
+        },
+        "shopName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Seller shop name"
+        },
+        "sellerLocation": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Seller dispatch location"
+        },
+        "isAdminVerifiedSeller": {
+          "type": "boolean",
+          "description": "Whether the seller is verified by Admin"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the uploader"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Creation ISO timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last update ISO timestamp"
+        }
+      },
+      "required": ["id", "name", "price", "category", "inStock", "stockCount", "updatedAt"]
+    },
+    "SellerBadge": {
+      "title": "SellerBadge",
+      "description": "Public non-PII Admin verification status badge for a seller shop synced across all screens.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Normalized seller badge key"
+        },
+        "shopName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Seller shop display name"
+        },
+        "isAdminVerified": {
+          "type": "boolean",
+          "description": "True when verified by Admin in Full Admin Dashboard"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last updated timestamp"
+        }
+      },
+      "required": ["id", "isAdminVerified", "updatedAt"]
+    },
+    "AgeVerificationSubmission": {
+      "title": "AgeVerificationSubmission",
+      "description": "Worldwide user Age Check ID verification submission (Aadhaar, PAN, Driving License, Voter Card, etc.) reviewed by Owner Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique verification submission document ID"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User ID of the submitting account"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID when signed in with Google"
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 190,
+          "description": "Email address of the submitting account"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the submitting account"
+        },
+        "loginProvider": {
+          "type": "string",
+          "enum": ["google", "facebook", "apple", "instagram", "email"],
+          "description": "Sign-in method used by the account"
+        },
+        "documentType": {
+          "type": "string",
+          "enum": ["aadhaar_card", "pan_card", "driving_license", "voter_card", "passport", "school_college_id", "other_gov_id"],
+          "description": "Type of ID document submitted"
+        },
+        "documentLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Readable ID document name"
+        },
+        "documentNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Submitted ID document number"
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Submitted date of birth"
+        },
+        "ageYears": {
+          "type": "number",
+          "description": "Calculated age in years"
+        },
+        "documentImage": {
+          "type": "string",
+          "maxLength": 750000,
+          "description": "Compact compressed ID photo data URI"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_submitted", "pending", "verified", "unverified"],
+          "description": "Verification decision status (only Owner Admin may set verified/unverified)"
+        },
+        "rejectionReason": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Reason when marked unverified by Admin"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when ID verification was submitted"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "ISO timestamp when Admin reviewed"
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 190,
+          "description": "Admin who reviewed the submission"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last update ISO timestamp"
+        }
+      },
+      "required": ["id", "userId", "userEmail", "userName", "documentType", "documentLabel", "documentNumber", "status", "submittedAt"]
+    },
+    "AgeVerificationStatusBadge": {
+      "title": "AgeVerificationStatusBadge",
+      "description": "Non-PII Age Check verification status badge so cross-device accounts immediately receive Owner Admin approval/rejection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Normalized email/user status key"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_submitted", "pending", "verified", "unverified"],
+          "description": "Current verification status"
+        },
+        "rejectionReason": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Rejection guidance shown to the user if unverified"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Last updated ISO timestamp"
+        }
+      },
+      "required": ["id", "status", "updatedAt"]
+    },
+    "AdminSettingAccessLog": {
+      "title": "AdminSettingAccessLog",
+      "description": "Audit log of every account worldwide that opened or unlocked the Admin & Seller Setting.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique account access log key"
+        },
+        "accountKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 190,
+          "description": "Normalized account email or visitor identifier"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User ID if logged in"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the account"
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 190,
+          "description": "Email address or guest label"
+        },
+        "userPhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Phone number of the account if available"
+        },
+        "loginProvider": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Login provider (google, email, guest, etc.)"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Avatar photo URL"
+        },
+        "accessStatus": {
+          "type": "string",
+          "enum": ["pin_prompt_opened", "unlocked", "invalid_pin_attempt"],
+          "description": "Latest Admin & Seller Setting access outcome"
+        },
+        "lastAction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Human-readable description of the last action"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "View/device source (web, mobile, dual)"
+        },
+        "openCount": {
+          "type": "number",
+          "description": "Total number of times this account opened Admin & Seller Setting"
+        },
+        "unlockedCount": {
+          "type": "number",
+          "description": "Total number of successful PIN unlocks"
+        },
+        "failedPinCount": {
+          "type": "number",
+          "description": "Total number of wrong PIN attempts"
+        },
+        "firstOpenedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "First time opened"
+        },
+        "lastOpenedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Most recent time opened"
+        },
+        "lastUnlockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 60,
+          "description": "Most recent successful unlock timestamp"
+        }
+      },
+      "required": ["id", "accountKey", "userName", "userEmail", "accessStatus", "lastAction", "openCount", "unlockedCount", "failedPinCount", "firstOpenedAt", "lastOpenedAt"]
+    }
+  },
+  "firestore": {
+    "/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/AdminNotification"
+      },
+      "description": "Stores real-time Admin Notification Centre messages synced to all connected user phones and browsers"
+    },
+    "/fcm_devices/{deviceId}": {
+      "schema": {
+        "$ref": "#/entities/FcmDeviceToken"
+      },
+      "description": "Stores registered phone/device tokens for Firebase background push delivery"
+    },
+    "/pin_settings/{configId}": {
+      "schema": {
+        "$ref": "#/entities/GlobalPinSettings"
+      },
+      "description": "Stores global 6-digit PIN settings synced across all devices worldwide"
+    },
+    "/signed_users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/SignedUserProfile"
+      },
+      "description": "Stores worldwide signed-in user profiles with full personal details, Terms acceptance, age verification summary, and moderation status"
+    },
+    "/terms_consents/{userId}": {
+      "schema": {
+        "$ref": "#/entities/TermsConsent"
+      },
+      "description": "Stores authoritative per-user Terms & Conditions acceptance/decline records"
+    },
+    "/moderation_records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/ModerationRecord"
+      },
+      "description": "Stores immutable content moderation violation logs (owner-protected)"
+    },
+    "/moderation_appeals/{appealId}": {
+      "schema": {
+        "$ref": "#/entities/ModerationAppeal"
+      },
+      "description": "Stores false-positive and restoration appeal requests submitted by restricted users"
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRegistry"
+      },
+      "description": "Stores trusted owner/admin registry entries for Firestore RBAC"
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogProduct"
+      },
+      "description": "Stores seller-launched physical products synced in real time across APK, Web, Mobile App, and Tester Simulator"
+    },
+    "/seller_badges/{sellerKey}": {
+      "schema": {
+        "$ref": "#/entities/SellerBadge"
+      },
+      "description": "Stores public non-PII Admin Verified Seller badge statuses synced across all devices"
+    },
+    "/age_verifications/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/AgeVerificationSubmission"
+      },
+      "description": "Stores worldwide user Age Check ID verification submissions for Owner Admin review"
+    },
+    "/age_verification_status/{statusKey}": {
+      "schema": {
+        "$ref": "#/entities/AgeVerificationStatusBadge"
+      },
+      "description": "Stores non-PII Age Check verification approval/rejection status for instant cross-device unlock"
+    },
+    "/admin_setting_access/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/AdminSettingAccessLog"
+      },
+      "description": "Stores worldwide list of accounts who opened or unlocked Admin & Seller Setting (Owner Admin read-only)"
+    }
+  }
+}

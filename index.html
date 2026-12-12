@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Dowith : Two-way shopping & store hub</title>
+    <meta name="description" content="Dowith: Seamless two-way shopping app synchronized with store hub website, featuring real-time collaborative cart, offline PWA, order tracking, and store hub." />
+    <meta property="og:title" content="Dowith : Two-way shopping & store hub" />
+    <meta property="og:description" content="Dowith: Seamless two-way shopping app synchronized with store hub website, featuring real-time collaborative cart, offline PWA, order tracking, and store hub." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Dowith" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Suppress benign Vite HMR WebSocket errors in cloud/iframe sandbox
+      (function() {
+        var isWsError = function(str) {
+          if (!str) return false;
+          var s = String(str);
+          return s.includes('WebSocket') || s.includes('@vite/client') || s.includes('server connection lost');
+        };
+
+        window.onerror = function(msg, url, lineNo, colNo, error) {
+          if (isWsError(msg) || (error && isWsError(error.message)) || (url && url.includes('@vite/client'))) {
+            return true;
+          }
+        };
+
+        window.addEventListener('error', function(event) {
+          var msg = (event.message || '') + ' ' + (event.error ? event.error.message : '');
+          if (isWsError(msg) || (event.filename && event.filename.includes('@vite/client'))) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function(event) {
+          var reason = event.reason ? (event.reason.message || String(event.reason)) : '';
+          if (isWsError(reason)) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, true);
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-500 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

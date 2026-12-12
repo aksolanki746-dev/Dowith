@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.use_as_origin"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dowith.shopping",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:DE:4F:FF:E7:52:FC:9B:C6:67:8C:F9:6A:94:C8:41:21:40:99:99:99:99:99:99:99:99:99:99:99:99"
+      ]
+    }
+  }
+]

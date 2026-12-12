@@ -1,0 +1,23 @@
+[
+  {
+    "id": "usr_1001",
+    "email": "a.k.solanki746@gmail.com",
+    "name": "ANIL KUMAR",
+    "role": "customer",
+    "status": "active",
+    "registeredAt": "2026-09-15T10:30:00.000Z",
+    "lastActiveAt": "2026-12-12T13:12:34.508Z",
+    "totalOrdersCount": 1,
+    "totalSpent": 34.98,
+    "totalAppViewSeconds": 66349,
+    "phone": "+919358769209",
+    "address": "S/O NABAB SINGH JASA GUDERA GUDERA",
+    "city": "RAYA",
+    "zipCode": "21206",
+    "loginProvider": "google",
+    "loginCount": 2,
+    "ageVerificationStatus": "verified",
+    "ageVerificationReviewedAt": "2026-12-12T01:43:34.568Z",
+    "ageVerificationReviewedBy": "a.k.solanki746@gmail.com (Owner Admin)"
+  }
+]

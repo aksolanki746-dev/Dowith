@@ -1,0 +1,38 @@
+[
+  {
+    "id": "audit-1795004750883-796",
+    "timestamp": "2026-11-18T12:25:50.883Z",
+    "adminEmail": "a.ksolanki746@gmail.com",
+    "action": "DELETE",
+    "targetUserId": "usr_9540",
+    "targetUserEmail": "blocked_test_user@example.com",
+    "reason": "Admin deleted user account",
+    "previousStatus": "banned",
+    "newStatus": "banned",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "audit-1795004750867-598",
+    "timestamp": "2026-11-18T12:25:50.867Z",
+    "adminEmail": "a.ksolanki746@gmail.com",
+    "action": "BAN",
+    "targetUserId": "usr_9540",
+    "targetUserEmail": "blocked_test_user@example.com",
+    "reason": "Test block [Timer: 2 Days, 0 Hours, 0 Minutes, 0 Seconds]",
+    "previousStatus": "active",
+    "newStatus": "banned",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "audit-1795004750848-309",
+    "timestamp": "2026-11-18T12:25:50.847Z",
+    "adminEmail": "a.ksolanki746@gmail.com",
+    "action": "CREATE",
+    "targetUserId": "usr_9540",
+    "targetUserEmail": "blocked_test_user@example.com",
+    "reason": "Admin manually registered user account",
+    "previousStatus": "active",
+    "newStatus": "active",
+    "ip": "127.0.0.1"
+  }
+]

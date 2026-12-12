@@ -1,0 +1,12 @@
+[
+  {
+    "id": "msg-1793017162372-910",
+    "senderName": "Test Shopper",
+    "senderEmail": "shopper@example.com",
+    "subject": "Hello Owner",
+    "message": "Testing talk to owner feature",
+    "createdAt": "2026-10-26T12:19:22.372Z",
+    "recipient": "a.k.solanki746@gmail.com",
+    "status": "delivered"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "cust_test_alpha@example.com": [
+    "prod_fav_1",
+    "prod_fav_2"
+  ],
+  "cust_test_beta@example.com": [
+    "prod_fav_3"
+  ],
+  "cust-12345": [
+    "prod-earbuds-1"
+  ],
+  "customer-alpha": [
+    "prod-earbuds-1"
+  ]
+}

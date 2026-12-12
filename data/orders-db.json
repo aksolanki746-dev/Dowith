@@ -1,0 +1,128 @@
+[
+  {
+    "id": "ord-1793175447335",
+    "orderNumber": "DW-469863",
+    "items": [
+      {
+        "product": {
+          "id": "p1",
+          "name": "Earbuds",
+          "price": 29.99
+        },
+        "quantity": 1
+      }
+    ],
+    "subtotal": 29.99,
+    "discount": 0,
+    "shipping": 0,
+    "total": 34.98,
+    "customerName": "A. K. Solanki",
+    "email": "a.k.solanki746@gmail.com",
+    "phone": "+91 98765 43210",
+    "address": "Plot 42, Civil Lines",
+    "city": "Gurgaon",
+    "zipCode": "122001",
+    "paymentMethod": "cod",
+    "paymentStatus": "pending",
+    "orderStatus": "accepted",
+    "shipmentStatus": "not_shipped",
+    "status": "accepted",
+    "createdAt": "2026-10-28T08:17:27.335Z",
+    "syncedToWebsiteUrl": "https://dowith.com.free/api/v1/orders/DW-469863",
+    "trackingNumber": "DWTH-GXR0H3W",
+    "shippingCompany": "Blue Dart Express",
+    "shippingMethod": "standard",
+    "currentLocation": "Order Accepted by Seller — Processing for Shipment",
+    "locationHistory": [
+      {
+        "id": "loc-1793175447336-1",
+        "location": "Store Order Desk",
+        "status": "order_placed",
+        "note": "Order received. Payment status: PENDING. Awaiting store owner review.",
+        "timestamp": "2026-10-28T08:17:27.335Z",
+        "updatedBy": "System"
+      },
+      {
+        "id": "loc-1793359420460-2",
+        "location": "Seller Fulfillment Hub",
+        "status": "accepted",
+        "note": "Order accepted by seller (DoWith Verified Shop). Status: ACCEPTED / PROCESSING.",
+        "timestamp": "2026-10-30T11:23:40.460Z",
+        "updatedBy": "a.ksolanki746@gmail.com"
+      },
+      {
+        "id": "loc-1793367432867",
+        "location": "Gurgaon, Haryana",
+        "status": "accepted",
+        "note": "Order ACCEPTED by seller (Dowith Official Store). Status moved forward to ACCEPTED / PROCESSING.",
+        "timestamp": "2026-10-30T13:37:12.867Z",
+        "updatedBy": "a.k.solanki746@gmail.com"
+      }
+    ],
+    "paymentDetails": {
+      "gateway": "cod",
+      "transactionId": "COD-1793175447335",
+      "verifiedAt": "2026-10-28T08:17:27.335Z",
+      "amount": 34.98,
+      "currency": "USD"
+    },
+    "customerNotifications": [
+      {
+        "id": "cnotif-1793367432867",
+        "title": "Order Confirmed by Seller",
+        "message": "Seller Dowith Official Store has ACCEPTED your order. Status: ACCEPTED / PROCESSING. Packaging in progress.",
+        "type": "accepted",
+        "timestamp": "2026-10-30T13:37:12.867Z"
+      },
+      {
+        "id": "cnotif-1793359420460",
+        "title": "Order Confirmed by Seller",
+        "message": "Seller DoWith Verified Shop has ACCEPTED your order. Status: ACCEPTED / PROCESSING. Packaging in progress.",
+        "type": "accepted",
+        "timestamp": "2026-10-30T11:23:40.460Z"
+      },
+      {
+        "id": "cnotif-1793175447336-1",
+        "title": "Order Placed Successfully",
+        "message": "Your order #DW-469863 has been placed. Payment is PENDING. Awaiting seller acceptance.",
+        "type": "order_placed",
+        "timestamp": "2026-10-28T08:17:27.335Z"
+      }
+    ],
+    "ownerNotifications": [],
+    "sellerDecisions": {
+      "a.ksolanki746@gmail.com": {
+        "shopName": "DoWith Verified Shop",
+        "status": "accepted",
+        "itemsCount": 1,
+        "sellerSubtotal": 29.99,
+        "decisionAt": "2026-10-30T13:37:12.867Z",
+        "reason": "Order confirmed by seller"
+      }
+    },
+    "sellerNotificationsSent": [
+      {
+        "sellerEmail": "a.ksolanki746@gmail.com",
+        "sentAt": "2026-10-28T08:17:27.395Z",
+        "itemsCount": 1,
+        "sellerSubtotal": 29.99
+      }
+    ],
+    "trackingChatMessages": [
+      {
+        "id": "tchat-1793367432868",
+        "orderId": "ord-1793175447335",
+        "orderNumber": "DW-469863",
+        "senderRole": "seller",
+        "senderName": "Dowith Official Store",
+        "senderEmail": "a.k.solanki746@gmail.com",
+        "message": "Your order #DW-469863 has been ACCEPTED! We are packing your Earbuds at our Gurgaon Fulfillment Hub and will share live tracking updates here anytime.",
+        "location": "Gurgaon, Haryana",
+        "trackingNumber": "DWTH-GXR0H3W",
+        "carrier": "Blue Dart Express",
+        "statusUpdate": "accepted",
+        "timestamp": "2026-10-30T13:37:12.867Z"
+      }
+    ]
+  }
+]

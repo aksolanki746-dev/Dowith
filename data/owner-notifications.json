@@ -1,0 +1,110 @@
+[
+  {
+    "id": "notif-1793178323556-615",
+    "orderId": "ord-1793178323547",
+    "orderNumber": "DW-615621",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-615621] Test Customer - $825.97 (COD)",
+    "message": "Order #DW-615621 for $825.97 (COD - PENDING) from Test Customer.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-28T09:05:23.556Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793176559297-657",
+    "orderId": "test-ord-cod-1793176559295",
+    "orderNumber": "DW-TEST-COD-7224",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-TEST-COD-7224] Test Customer - $54.98 (COD)",
+    "message": "Order #DW-TEST-COD-7224 for $54.98 (COD - PENDING) from Test Customer.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-28T08:35:59.296Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793176550829-687",
+    "orderId": "ord-1793176550816",
+    "orderNumber": "DW-172927",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-172927] Rohan Sharma - $349.99 (COD)",
+    "message": "Order #DW-172927 for $349.99 (COD - PENDING) from Rohan Sharma.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-28T08:35:50.829Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793175447407-862",
+    "orderId": "test-ord-cod-1793175447406",
+    "orderNumber": "DW-TEST-COD-6691",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-TEST-COD-6691] Test Customer - $54.98 (COD)",
+    "message": "Order #DW-TEST-COD-6691 for $54.98 (COD - PENDING) from Test Customer.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-28T08:17:27.407Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793175447396-339",
+    "orderId": "ord-1793175447335",
+    "orderNumber": "DW-469863",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-469863] A. K. Solanki - $34.98 (COD)",
+    "message": "Order #DW-469863 for $34.98 (COD - PENDING) from A. K. Solanki.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-28T08:17:27.396Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793096034847-41",
+    "orderId": "test-ord-cod-1793096034839",
+    "orderNumber": "DW-TEST-COD-5697",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-TEST-COD-5697] Test Customer - $54.98 (COD)",
+    "message": "Order #DW-TEST-COD-5697 for $54.98 (COD - PENDING) from Test Customer.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-27T10:13:54.847Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793095946536-725",
+    "orderId": "test-ord-cod-1793095946528",
+    "orderNumber": "DW-TEST-COD-6415",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-TEST-COD-6415] Test Customer - $54.98 (COD)",
+    "message": "Order #DW-TEST-COD-6415 for $54.98 (COD - PENDING) from Test Customer.",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-27T10:12:26.536Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793093731556-649",
+    "orderId": "test-ord-cod-1793093731556",
+    "orderNumber": "DW-TEST-COD-7744",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-TEST-COD-7744] Test Shopper - $55.00 (COD)",
+    "message": "Automated E2E Test Notification",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-27T09:35:31.556Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  },
+  {
+    "id": "notif-1793093723121-747",
+    "orderId": "test-ord-cod-1793093723110",
+    "orderNumber": "DW-TEST-COD-6086",
+    "type": "new_order",
+    "title": "🔔 [NEW ORDER #DW-TEST-COD-6086] Test Shopper - $55.00 (COD)",
+    "message": "Automated E2E Test Notification",
+    "recipient": "a.ksolanki746@gmail.com",
+    "timestamp": "2026-10-27T09:35:23.114Z",
+    "status": "sent",
+    "emailDeliveryStatus": "simulated"
+  }
+]

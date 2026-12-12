@@ -1,0 +1,6 @@
+{
+  "name": "Dowith : Two-way shopping & store hub",
+  "description": "Seamless two-way shopping app synchronized with dowith.com.free website, featuring real-time collaborative cart, offline PWA, order tracking, and Google Play Store publishing readiness.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
